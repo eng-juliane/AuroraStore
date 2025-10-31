@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Aurora Store - Loja Virtual</title>
+
+  <!-- Font Awesome para ícones -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+
+  <style>
+    :root{
+      --pink: #F7B6C2;
+      --pink-dark: #e5a0a8;
+      --bg: #fff;
+      --muted: #666;
+    }
+
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{
+      font-family: Arial, sans-serif;
+      background:var(--bg);
+      color:#222;
+      line-height:1.6;
+    }
+
+    /* ====== HEADER ====== */
+    header{
+      position:fixed;
+      top:0;
+      left:0;
+      width:100%;
+      background:var(--pink);
+      color:#fff;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:20px;
+      padding:10px 20px;
+      z-index:1200;
+      box-shadow:0 2px 6px rgba(0,0,0,0.12);
+    }
+
+    .logo{
+      font-weight:700;
+      font-size:1.25rem;
+      white-space:nowrap;
+    }
+
+    /* nav container centraliza o menu */
+    nav{
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      flex:1;
+    }
+
+    nav ul{
+      list-style:none;
+      display:flex;
+      gap:18px;
+      align-items:center;
+      justify-content:center;
+    }
+
+    nav ul li a{
+      color:#fff;
+      text-decoration:none;
+      font-weight:600;
+      padding:6px 10px;
+      border-radius:6px;
+      transition:background .18s;
+    }
+    nav ul li a:hover{ background: rgba(255,255,255,0.15) }
+
+    /* botão menu mobile (hamburger) */
+    .menu-toggle{
+      display:none;
+      flex-direction:column;
+      gap:4px;
+      cursor:pointer;
+      padding:6px;
+    }
+    .menu-toggle span{
+      width:24px;height:3px;background:#fff;border-radius:2px;display:block;
+    }
+
+    /* carrinho à direita */
+    .cart-icon{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      cursor:pointer;
+      position:relative;
+      font-size:20px;
+      padding:6px;
+    }
+    .cart-icon .fa-shopping-cart{ transform: translateY(1px) }
+    .cart-count{
+      position:absolute;
+      top:-6px;
+      right:-6px;
+      background:#fff;
+      color:var(--pink);
+      padding:2px 6px;
+      border-radius:999px;
+      font-size:12px;
+      font-weight:700;
+      box-shadow:0 1px 3px rgba(0,0,0,0.15);
+    }
+
+    /* ====== BANNER & SECTIONS ====== */
+    .banner{
+      margin-top:50px; /* altura do header */
+      background: linear-gradient(rgba(247,182,194,0.82), rgba(247,182,194,0.82)),
+        url('https://images.unsplash.com/photo-1441986300917-64674bd600d8?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80') center/cover no-repeat;
+      color:#fff;
+      height:350px;
+      text-align:center;
+      padding:80px 18px;
+    }
+    .banner h1{ font-size:clamp(1.6rem,3.8vw,2.6rem); margin-bottom:8px; text-shadow:2px 2px 6px rgba(0,0,0,0.4)  }
+    .banner p{ font-size:clamp(.95rem,1.6vw,1.2rem);  }
+
+    .section{ max-width:1200px; margin:28px auto; padding:20px }
+    .novidades, .produtos, .sobre, .atendimento{
+      background:#F5F5DC; border-radius:10px; padding:82px;
+    }
+    .novidades p, .sobre p, .atendimento p{
+      text-align:center; max-width:920px; margin:0 auto; color:var(--muted); font-size:1.1rem;
+    }
+    .novidades h2, .produtos h2, .sobre h2, .atendimento h2{
+      text-align:center; margin-bottom:12px; color:var(--pink-dark);}
+
+    /* grid de produtos */
+    .product-grid{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+      gap:18px;
+      margin-top:18px;
+    }
+    .product-item{
+      background:#fff;border-radius:10px;padding:16px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,0.06);
+      display:flex;flex-direction:column;gap:10px;
+    }
+    .product-item img{ width:100%; height:200px; object-fit:cover; border-radius:8px }
+    .product-item h3{ margin-top:4px }
+    .product-item p{ color:var(--muted) }
+
+    .product-description{ display:none; font-size:.95rem; color:#444; background:#f9f9f9; padding:10px;border-radius:6px }
+
+    .product-item .actions{ margin-top:auto; display:flex; gap:8px; flex-wrap:wrap; justify-content:center }
+    .product-item button{ border:none; padding:9px 12px; border-radius:8px; cursor:pointer; font-weight:600 }
+    .btn-primary{ background:var(--pink); color:#fff }
+    .btn-secondary{ background:#fff; color:var(--pink); border:1px solid var(--pink) }
+
+    /* ====== CART MODAL (slide) ====== */
+    .cart-modal{
+      position:fixed;
+      top:0;
+      right:0;
+      width:320px;
+      max-width:86%;
+      height:100vh;
+      background:#fff;
+      box-shadow:-8px 0 24px rgba(0,0,0,0.12);
+      padding:18px;
+      transform:translateX(110%); /* escondido à direita */
+      transition:transform .32s cubic-bezier(.22,.9,.3,1);
+      z-index:2000;
+      overflow:auto;
+    }
+    .cart-modal.show{ transform:translateX(0) }
+
+    .cart-item{ display:flex; gap:10px; align-items:center; margin-bottom:12px }
+    .cart-item img{ width:56px; height:56px; object-fit:cover; border-radius:6px }
+
+    /* Footer */
+    footer{ background: #e5a0a8; color:#fff; text-align:center; padding:22px; margin-top:28px }
+
+    /* ====== RESPONSIVE ====== */
+    @media (max-width:900px){
+      nav ul{ gap:12px }
+    }
+
+    @media (max-width:768px){
+      /* mostrar hamburger, esconder menu inicialmente */
+      .menu-toggle{ display:flex; }
+      nav ul{
+        position:fixed;
+        top:64px;
+        right:12px;
+        background:var(--pink);
+        padding:12px;
+        border-radius:10px;
+        box-shadow:0 8px 20px rgba(0,0,0,0.12);
+        flex-direction:column;
+        display:none;
+      }
+      nav ul.show{ display:flex }
+      /* carrinho fixo no header em mobile (não some) */
+      .cart-icon{ position:absolute; right:16px; top:10px }
+      /* evitar overlap com menu mobile */
+      header{ padding-right:56px }
+    }
+
+    @media (max-width:480px){
+      .banner{ padding:48px 12px }
+      .product-item img{ height:180px }
+      .cart-modal{ width:100%; max-width:100% }
+    }
+
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo">Aurora Store</div>
+
+    <nav>
+      <div class="menu-toggle" onclick="toggleMenu()" aria-label="Abrir menu">
+        <span></span><span></span><span></span>
+      </div>
+
+      <ul id="nav-menu">
+        <li><a href="#novidades">Novidades</a></li>
+        <li><a href="#produtos">Produtos</a></li>
+        <li><a href="#sobre">Sobre</a></li>
+        <li><a href="#atendimento">Atendimento</a></li>
+      </ul>
+    </nav>
+
+    <div class="cart-icon" onclick="toggleCart()" title="Abrir carrinho">
+      <i class="fa fa-shopping-cart"></i>
+      <span class="cart-count" id="cart-count">0</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="banner">
+      <h1>Destaque das Coleções</h1>
+      <p>Moda leve e contemporânea para expressar sua essência.</p>
+    </section>
+
+    <section id="novidades" class="section novidades">
+      <h2>Novidades da Estação</h2>
+      <p>Descubra as últimas tendências em moda feminina, com peças elegantes e versáteis.</p>
+    </section>
+
+    <section id="produtos" class="section produtos">
+      <h2>Catálogo de Produtos</h2>
+      <div class="product-grid">
+        <!-- exemplo item -->
+        <div class="product-item">
+          <img src="https://images.unsplash.com/photo-1595777457583-95e059d581b8?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80" alt="Vestido Floral">
+          <h3>Vestido Floral</h3>
+          <p>R$ 150,00</p>
+          <div class="product-description" id="desc-1">Vestido leve e fluido, ideal para dias quentes. Tecido respirável e corte elegante que valoriza o movimento.</div>
+
+          <div class="actions">
+            <button class="btn-secondary" onclick="toggleDescription('desc-1')">Ver Detalhes</button>
+            <button class="btn-primary" onclick="addToCart('Vestido Floral',150)">Adicionar ao Carrinho</button>
+          </div>
+        </div>
+
+        <!-- demais produtos (mantive seus dados originais) -->
+        <div class="product-item">
+          <img src="https://images.unsplash.com/photo-1434389677669-e08b4cac3105?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80" alt="Blusa Branca">
+          <h3>Blusa Branca</h3>
+          <p>R$ 80,00</p>
+          <div class="product-description" id="desc-2">Blusa básica e versátil, perfeita para compor qualquer look. Conforto e estilo em um design minimalista.</div>
+          <div class="actions">
+            <button class="btn-secondary" onclick="toggleDescription('desc-2')">Ver Detalhes</button>
+            <button class="btn-primary" onclick="addToCart('Blusa Branca',80)">Adicionar ao Carrinho</button>
+          </div>
+        </div>
+
+        <div class="product-item">
+          <img src="https://d17afo29wyla0w.cloudfront.net/Custom/Content/Products/49/83/49832_saia-fem-midi-evase-alfaiataria-s0067-pr-16559-s0067-_z6_638605414429003749.webp" alt="Saia Midi">
+          <h3>Saia Midi</h3>
+          <p>R$ 120,00</p>
+          <div class="product-description" id="desc-3">Saia midi com caimento suave e toque sofisticado. Combina praticidade e elegância para diversas ocasiões.</div>
+          <div class="actions">
+            <button class="btn-secondary" onclick="toggleDescription('desc-3')">Ver Detalhes</button>
+            <button class="btn-primary" onclick="addToCart('Saia Midi',120)">Adicionar ao Carrinho</button>
+          </div>
+        </div>
+
+        <div class="product-item">
+          <img src="https://images.unsplash.com/photo-1553062407-98eeb64c6a62?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80" alt="Mochila Urbana">
+          <h3>Mochila Urbana Minimalista</h3>
+          <p>R$ 200,00</p>
+          <div class="product-description" id="desc-4">Mochila leve e resistente, com design contemporâneo. Espaço ideal para o dia a dia, trabalho ou estudos.</div>
+          <div class="actions">
+            <button class="btn-secondary" onclick="toggleDescription('desc-4')">Ver Detalhes</button>
+            <button class="btn-primary" onclick="addToCart('Mochila Urbana',200)">Adicionar ao Carrinho</button>
+          </div>
+        </div>
+
+        <div class="product-item">
+          <img src="https://images.unsplash.com/photo-1544022613-e87ca75a784a?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80" alt="Casaco Leve">
+          <h3>Casaco Leve</h3>
+          <p>R$ 50,00</p>
+          <div class="product-description" id="desc-5">Casaco leve com estilo utilitário moderno, ideal para dias frescos. Feito em tecido resistente e confortável.</div>
+          <div class="actions">
+            <button class="btn-secondary" onclick="toggleDescription('desc-5')">Ver Detalhes</button>
+            <button class="btn-primary" onclick="addToCart('Casaco Leve',50)">Adicionar ao Carrinho</button>
+          </div>
+        </div>
+
+        <div class="product-item">
+          <img src="https://images.unsplash.com/photo-1549298916-b41d501d3772?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80" alt="Sapatos Elegantes">
+          <h3>Sapatos Elegantes</h3>
+          <p>R$ 180,00</p>
+          <div class="product-description" id="desc-6">Sapatos com design moderno e conforto prolongado. Perfeitos para compor produções casuais ou sofisticadas.</div>
+          <div class="actions">
+            <button class="btn-secondary" onclick="toggleDescription('desc-6')">Ver Detalhes</button>
+            <button class="btn-primary" onclick="addToCart('Sapatos Elegantes',180)">Adicionar ao Carrinho</button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <section id="sobre" class="section sobre">
+      <h2>Sobre a Marca</h2>
+      <p>A <strong> Aurora Store </strong> nasceu para inspirar mulheres a expressarem sua essência através da moda leve e contemporânea. Cada peça é cuidadosamente selecionada para combinar elegância e conforto.</p>
+    </section>
+
+    <section id="atendimento" class="section atendimento">
+      <h2>Atendimento e Redes Sociais</h2>
+      <p>Entre em contato conosco para dúvidas ou sugestões. Siga-nos nas redes para novidades!</p>
+      <div style="display:flex;justify-content:center;gap:18px;margin:18px 0">
+        <a href="#" title="Instagram" style="color:var(--pink);font-size:20px"><i class="fab fa-instagram"></i></a>
+        <a href="#" title="Facebook" style="color:var(--pink);font-size:20px"><i class="fab fa-facebook-f"></i></a>
+        <a href="#" title="WhatsApp" style="color:var(--pink);font-size:20px"><i class="fab fa-whatsapp"></i></a>
+      </div>
+
+      <form style="max-width:520px;margin:0 auto;display:grid;gap:12px">
+        <label for="nome">Nome</label>
+        <input id="nome" type="text" placeholder="Seu nome" required style="padding:10px;border-radius:8px;border:1px solid #ddd">
+        <label for="email">E-mail</label>
+        <input id="email" type="email" placeholder="Seu e-mail" required style="padding:10px;border-radius:8px;border:1px solid #ddd">
+        <label for="mensagem">Mensagem</label>
+        <textarea id="mensagem" placeholder="Sua mensagem" rows="5" style="padding:10px;border-radius:8px;border:1px solid #ddd"></textarea>
+        <button type="submit" style="background:var(--pink);color:#fff;padding:12px;border-radius:8px;border:none;cursor:pointer">Enviar</button>
+      </form>
+    </section>
+  </main>
+
+  <footer>
+    &copy; 2025 Aurora Store. Todos os direitos reservados.
+  </footer>
+
+  <!-- Carrinho Lateral -->
+  <aside id="cart-modal" class="cart-modal" aria-hidden="true">
+    <h3>Carrinho</h3>
+    <div id="cart-items"></div>
+    <p style="margin-top:12px">Total: R$ <span id="cart-total">0</span></p>
+    <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+      <button onclick="checkout()" style="flex:1;padding:10px;border-radius:8px;border:none;background:var(--pink);color:#fff;cursor:pointer">Finalizar Compra</button>
+      <button onclick="toggleCart()" style="flex:1;padding:10px;border-radius:8px;border:1px solid #ddd;background:#fff;cursor:pointer">Fechar</button>
+    </div>
+  </aside>
+
+  <script>
+    // carrinho e menu: lógica básica
+    let cart = JSON.parse(localStorage.getItem('cart')) || [];
+    const cartCountEl = document.getElementById('cart-count');
+    const cartModal = document.getElementById('cart-modal');
+
+    function updateCartDisplay(){
+      cartCountEl.textContent = cart.length;
+      const container = document.getElementById('cart-items');
+      container.innerHTML = '';
+      let total = 0;
+      cart.forEach((it, i) => {
+        total += it.price;
+        container.insertAdjacentHTML('beforeend', `
+          <div class="cart-item">
+            <img src="https://via.placeholder.com/56" alt="${it.name}">
+            <div style="flex:1">
+              <div style="font-weight:600">${it.name}</div>
+              <div style="color:#666">R$ ${it.price}</div>
+            </div>
+            <button onclick="removeFromCart(${i})" style="background:#eee;border:none;padding:6px;border-radius:6px;cursor:pointer">Remover</button>
+          </div>
+        `);
+      });
+      document.getElementById('cart-total').textContent = total.toFixed(2);
+      localStorage.setItem('cart', JSON.stringify(cart));
+    }
+    function addToCart(name, price){
+      cart.push({name, price});
+      updateCartDisplay();
+      alert(`${name} adicionado ao carrinho!`);
+    }
+    function removeFromCart(index){
+      cart.splice(index,1);
+      updateCartDisplay();
+    }
+    function toggleCart(){
+      cartModal.classList.toggle('show');
+      cartModal.setAttribute('aria-hidden', !cartModal.classList.contains('show'));
+    }
+    function checkout(){
+      alert('Compra finalizada! (Simulação)');
+      cart = [];
+      updateCartDisplay();
+      toggleCart();
+    }
+
+    // menu mobile
+    function toggleMenu(){
+      const ul = document.getElementById('nav-menu');
+      ul.classList.toggle('show');
+    }
+
+    function toggleDescription(id){
+      const el = document.getElementById(id);
+      if(!el) return;
+      el.style.display = (el.style.display === 'block') ? 'none' : 'block';
+    }
+
+    // init
+    updateCartDisplay();
+
+    // fechar menu ao clicar fora (mobile)
+    document.addEventListener('click', function(e){
+      const ul = document.getElementById('nav-menu');
+      const menuToggle = document.querySelector('.menu-toggle');
+      if (window.innerWidth <= 768) {
+        if (!ul.contains(e.target) && !menuToggle.contains(e.target)) {
+          ul.classList.remove('show');
+        }
+      }
+    });
+
+    // fechar carrinho com Esc
+    document.addEventListener('keydown', e => {
+      if(e.key === 'Escape'){
+        if(cartModal.classList.contains('show')) toggleCart();
+        document.getElementById('nav-menu').classList.remove('show');
+      }
+    });
+  </script>
+</body>
+</html>
